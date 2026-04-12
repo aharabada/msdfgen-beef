@@ -59,5 +59,10 @@ void msdfgen_shape_orientContours(Shape* shape)
 
 bool msdfgen_resolveShapeGeometry(Shape* shape)
 {
+#ifdef MSDFGEN_USE_SKIA
     return msdfgen::resolveShapeGeometry(*shape);
+#else
+    (void)shape;
+    return true;
+#endif
 }

@@ -1,8 +1,7 @@
 #pragma once
 
 // Stub to build a c library for msdfgen
-
-#define MSDFGEN_USE_SKIA
+// Note: MSDFGEN_USE_SKIA is intentionally NOT defined — Skia has been removed.
 
 #if defined __cplusplus
     #define EXTERN extern "C"

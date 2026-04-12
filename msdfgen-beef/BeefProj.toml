@@ -1,12 +1,15 @@
 FileVersion = 1
-Dependencies = {corlib = "*", FreeType = "*"}
 
 [Project]
 Name = "msdfgen-beef"
 DefaultNamespace = "msdfgen"
 
+[Dependencies]
+corlib = "*"
+FreeType = "*"
+
 [Configs.Debug.Win64]
-LibPaths = ["$(ProjectDir)/dist/Debug-$(Platform)/*.lib"]
+LibPaths = ["$(ProjectDir)/dist/Debug-$(Platform)/msdfgen_c.lib", "$(ProjectDir)/dist/Debug-$(Platform)/msdfgen-core.lib", "$(ProjectDir)/dist/Debug-$(Platform)/msdfgen-ext.lib"]
 
 [Configs.Release.Win64]
-LibPaths = ["$(ProjectDir)/dist/Release-$(Platform)/msdfgen.lib", "$(ProjectDir)/dist/Release-$(Platform)/msdfgen_c.lib", "$(ProjectDir)/dist/Release-$(Platform)/skia.lib"]
+LibPaths = ["$(ProjectDir)/dist/Release-$(Platform)/*.lib"]

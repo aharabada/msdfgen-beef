@@ -1,18 +1,36 @@
 cmake_minimum_required(VERSION 3.15)
+cmake_policy(SET CMP0091 NEW)
 
-project(msdfgen_c)
+# Static CRT: /MT for Release, /MTd for Debug — must match Box2D and FreetypeStack.
+set(CMAKE_MSVC_RUNTIME_LIBRARY "MultiThreaded$<$<CONFIG:Debug>:Debug>")
 
-file(GLOB C_SOURCES
-  stub.cpp
+project(msdfgen_wrapper)
+
+# --- Resolve Freetype from FreetypeStack output ---
+# The caller must pass FREETYPE_INCLUDE_DIR and FREETYPE_LIBRARY.
+if(NOT DEFINED FREETYPE_INCLUDE_DIR OR NOT DEFINED FREETYPE_LIBRARY)
+    message(FATAL_ERROR
+        "FREETYPE_INCLUDE_DIR and FREETYPE_LIBRARY must be set to the FreetypeStack output paths.")
+endif()
+add_library(Freetype::Freetype STATIC IMPORTED)
+set_target_properties(Freetype::Freetype PROPERTIES
+    IMPORTED_LOCATION "${FREETYPE_LIBRARY}"
+    INTERFACE_INCLUDE_DIRECTORIES "${FREETYPE_INCLUDE_DIR}"
 )
+if(DEFINED FREETYPE_LIBRARY_DEBUG)
+    set_target_properties(Freetype::Freetype PROPERTIES
+        IMPORTED_LOCATION_DEBUG "${FREETYPE_LIBRARY_DEBUG}")
+endif()
 
-add_library(msdfgen_c STATIC ${C_SOURCES})
+# --- Build msdfgen core + ext (no Skia, no standalone) ---
+set(MSDFGEN_BUILD_STANDALONE OFF CACHE BOOL "" FORCE)
+set(MSDFGEN_USE_SKIA OFF CACHE BOOL "" FORCE)
+set(MSDFGEN_INSTALL OFF CACHE BOOL "" FORCE)
+add_subdirectory(msdfgen)
 
+# --- Build C wrapper stub ---
+add_library(msdfgen_c STATIC stub.cpp)
+target_link_libraries(msdfgen_c PRIVATE msdfgen::msdfgen-ext)
+target_include_directories(msdfgen_c PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}")
 set_property(TARGET msdfgen_c PROPERTY
-  MSVC_RUNTIME_LIBRARY "MultiThreaded$<$<CONFIG:Debug>:Debug>")
-
-#set(CMAKE_EXE_LINKER_FLAGS "${CMAKE_EXE_LINKER_FLAGS} /INCREMENTAL:NO" )
-
-#if(WIN32)
-#    set_target_properties(msdfgen_c PROPERTIES LINK_FLAGS "/INCREMENTAL:NO")
-#endif()
+    MSVC_RUNTIME_LIBRARY "MultiThreaded$<$<CONFIG:Debug>:Debug>")
