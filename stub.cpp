@@ -1,20 +1,26 @@
 #include "stub.h"
 
-void msdfgen_generateSDF(const BitmapRef<float, 1> *output, const Shape *shape, const Projection *projection, double range, const GeneratorConfig *config)
+void msdfgen_generateSDF(const BitmapRef<float, 1> *output, const Shape *shape, const SDFTransformation *transformation, const GeneratorConfig *config)
 {
-    generateSDF(*output, *shape, *projection, range, *config);
+    generateSDF(*output, *shape, *transformation, *config);
 }
 
-void msdfgen_generateMSDF(const BitmapRef<float, 3> *output, const Shape *shape, const Projection *projection, double range, const MSDFGeneratorConfig *config)
+void msdfgen_generateMSDF(const BitmapRef<float, 3> *output, const Shape *shape, const SDFTransformation *transformation, const MSDFGeneratorConfig *config)
 {
-    generateMSDF(*output, *shape, *projection, range, *config);
+    generateMSDF(*output, *shape, *transformation, *config);
 }
 
-bool msdfgen_loadGlyph(Shape *output, FontHandle *font, GlyphIndex glyphIndex, double *advance)
+bool msdfgen_loadGlyph(Shape **output, FontHandle *font, GlyphIndex glyphIndex, FontCoordinateScaling coordinateScaling, double *advance)
 {
-    *output = Shape();
+    *output = new Shape();
+    *advance = 0.0;
+	
+    return loadGlyph(**output, font, glyphIndex, coordinateScaling, advance);
+}
 
-    return loadGlyph(*output, font, glyphIndex, advance);
+void msdfgen_destroyShape(Shape *shape)
+{
+    delete shape;
 }
 
 void msdfgen_shape_normalize(Shape *shape)
@@ -55,6 +61,11 @@ bool msdfgen_shape_reverseIfNeeded(Shape* shape, Shape::Bounds* bounds)
 void msdfgen_shape_orientContours(Shape* shape)
 {
     shape->orientContours();
+}
+
+void msdfgen_shape_boundMiters(Shape* shape, double& xMin, double& xMax, double& yMin, double& yMax, double border, double miterLimit, int polarity)
+{
+	shape->boundMiters(xMin, xMax, yMin, yMax, border, miterLimit, polarity);
 }
 
 bool msdfgen_resolveShapeGeometry(Shape* shape)

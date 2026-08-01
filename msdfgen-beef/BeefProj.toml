@@ -12,4 +12,4 @@ FreeType = "*"
 LibPaths = ["$(ProjectDir)/dist/Debug-$(Platform)/msdfgen_c.lib", "$(ProjectDir)/dist/Debug-$(Platform)/msdfgen-core.lib", "$(ProjectDir)/dist/Debug-$(Platform)/msdfgen-ext.lib"]
 
 [Configs.Release.Win64]
-LibPaths = ["$(ProjectDir)/dist/Release-$(Platform)/*.lib"]
+LibPaths = ["$(ProjectDir)/dist/Release-$(Platform)/msdfgen_c.lib", "$(ProjectDir)/dist/Release-$(Platform)/msdfgen-core.lib", "$(ProjectDir)/dist/Release-$(Platform)/msdfgen-ext.lib"]
